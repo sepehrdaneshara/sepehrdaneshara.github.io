@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sepehr Daneshara — Literary Criticism & Critical Theory</title>
+<meta name="description" content="Sepehr Daneshara, Assistant Professor of English Language and Literature at İstanbul Yeni Yüzyıl University. Research on modernist and American literature, dystopian fiction, Bakhtinian dialogism and critical theory.">
+<meta name="author" content="Sepehr Daneshara">
+<meta name="citation_author" content="Daneshara, Sepehr">
+<style>
+  :root { --bg:#faf9f6; --fg:#1f2328; --muted:#5b6370; --accent:#7a2e2e; --line:#e4e1da; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16171a; --fg:#e8e6e1; --muted:#9aa0aa; --accent:#d9958f; --line:#2c2e33; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.65 Georgia, "Times New Roman", serif; }
+  main { max-width:760px; margin:0 auto; padding:48px 20px 80px; }
+  h1 { font-size:2rem; margin:0 0 4px; }
+  h2 { font-size:1.2rem; margin:44px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); letter-spacing:.02em; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  a { color:var(--accent); }
+  .tags span { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:2px 12px; margin:0 6px 6px 0; font:14px/1.6 system-ui, sans-serif; color:var(--muted); }
+  .stats { display:flex; gap:28px; font:14px system-ui, sans-serif; color:var(--muted); margin:8px 0 0; }
+  .stats b { display:block; font-size:1.5rem; color:var(--fg); font-family:Georgia, serif; }
+  .pub { padding:14px 0; border-bottom:1px solid var(--line); }
+  .pub .t { font-weight:600; }
+  .pub .m { color:var(--muted); font-size:.92rem; }
+  .links { font:14px system-ui, sans-serif; margin-top:6px; }
+  .links a, .links button { margin-right:14px; }
+  button { background:none; border:0; padding:0; color:var(--accent); cursor:pointer; font:inherit; text-decoration:underline; }
+  pre { display:none; background:rgba(127,127,127,.1); padding:10px 12px; border-radius:6px; font-size:12.5px; overflow:auto; white-space:pre-wrap; }
+  footer { margin-top:56px; color:var(--muted); font:13px system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sepehr Daneshara</h1>
+  <p class="sub">Assistant Professor, English Language and Literature<br>Faculty of Arts and Sciences, İstanbul Yeni Yüzyıl University</p>
+
+  <p>I work on twentieth-century American and British fiction and drama, with particular interest in modernism, dystopian and speculative fiction, Bakhtinian dialogism, and the psychological and philosophical dimensions of narrative. I teach literary criticism, critical theory, fiction and language skills, and contribute to the design of the department's M.A. curriculum.</p>
+
+  <div class="tags">
+    <span>Modernist literature</span><span>American &amp; British literature</span><span>Dystopian fiction</span>
+    <span>Bakhtin &amp; dialogism</span><span>Comparative literature</span><span>Critical theory</span>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <h2>Publications</h2>
+  <div id="pubs">Loading…</div>
+
+  <h2>Links</h2>
+  <p>
+    <a id="oa-link" href="https://openalex.org/A5164127495">OpenAlex profile</a>
+    <!-- Add when available: ORCID, Google Scholar, institutional page (AVESİS), contact email -->
+  </p>
+
+  <footer>Publication data from <a href="https://openalex.org">OpenAlex</a>. <span id="updated"></span></footer>
+</main>
+
+<script>
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const typeLabel = {article:'Journal article','conference-paper':'Conference paper','conference-abstract':'Conference abstract'};
+
+function bibtex(w) {
+  const first = w.authors[0].split(' ').pop().toLowerCase();
+  const key = first + w.year + w.title.split(/\W+/).find(x => x.length > 3).toLowerCase();
+  const type = w.type === 'article' ? 'article' : 'inproceedings';
+  const authors = w.authors.map(a => { const p = a.split(' '); return p.pop() + ', ' + p.join(' '); }).join(' and ');
+  return `@${type}{${key},\n  author = {${authors}},\n  title = {${w.title}},\n  year = {${w.year}}` + (w.doi ? `,\n  doi = {${w.doi}}` : '') + `\n}`;
+}
+
+function citeMLA(w) {
+  const a = w.authors.map((n,i) => { const p = n.split(' '); const last = p.pop(); return i===0 ? `${last}, ${p.join(' ')}` : `${p.join(' ')} ${last}`; });
+  const names = a.length > 2 ? a[0] + ', et al' : a.join(', and ');
+  return `${names}. "${w.title}." ${w.year}` + (w.doi ? `. https://doi.org/${w.doi}` : '') + '.';
+}
+
+fetch('publications.json').then(r => r.json()).then(d => {
+  document.getElementById('stats').innerHTML =
+    `<div><b>${d.works.length}</b>works</div><div><b>${d.works.reduce((s,w)=>s+(w.cited_by||0),0)}</b>citations</div>`;
+  document.getElementById('updated').textContent = 'Last updated ' + d.updated + '.';
+  document.getElementById('oa-link').href = d.author.openalex;
+  document.getElementById('pubs').innerHTML = d.works.map((w, i) => `
+    <div class="pub">
+      <div class="t">${esc(w.title)}</div>
+      <div class="m">${esc(w.authors.join(', '))} · ${w.year} · ${typeLabel[w.type] || esc(w.type)}</div>
+      <div class="links">
+        ${w.doi ? `<a href="https://doi.org/${esc(w.doi)}">DOI</a>` : ''}
+        ${w.pdf ? `<a href="${esc(w.pdf)}">Full text (PDF)</a>` : ''}
+        <button onclick="toggle(${i})">Cite</button>
+      </div>
+      <pre id="c${i}">${esc(citeMLA(w))}\n\n${esc(bibtex(w))}</pre>
+    </div>`).join('');
+  window._works = d.works;
+  // Scholar-friendly metadata for each work
+  d.works.filter(w => w.type === 'article').forEach(w => {
+    [['citation_title', w.title], ['citation_publication_date', w.year], ['citation_doi', w.doi]].forEach(([n,c]) => {
+      if (!c) return; const m = document.createElement('meta'); m.name = n; m.content = c; document.head.appendChild(m);
+    });
+  });
+}).catch(() => { document.getElementById('pubs').textContent = 'Publication list could not be loaded.'; });
+
+function toggle(i) { const el = document.getElementById('c'+i); el.style.display = el.style.display === 'block' ? 'none' : 'block'; }
+</script>
+</body>
+</html>
